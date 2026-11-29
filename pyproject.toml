@@ -1,0 +1,10 @@
+[project]
+name = "lumenbank-dq-platform-main"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "azure-identity>=1.27.0",
+    "python-dotenv>=1.2.4",
+]
