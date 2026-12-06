@@ -1,0 +1,10 @@
+bundle:
+  name: lumenbank
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    mode: development
+    default: true
