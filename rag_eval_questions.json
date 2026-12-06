@@ -1,0 +1,86 @@
+[
+  {
+    "id": 1,
+    "question": "What values are allowed for account status?",
+    "expected_source": "contract-accounts.html",
+    "type": "table"
+  },
+  {
+    "id": 2,
+    "question": "Why must a dimension reload never restart the surrogate key sequence?",
+    "expected_source": "runbook-dim-account-refresh.html",
+    "type": "text"
+  },
+  {
+    "id": 3,
+    "question": "How do I fix duplicate transaction ids after a retry?",
+    "expected_source": "runbook-transaction-load-retry.html",
+    "type": "text+code"
+  },
+  {
+    "id": 4,
+    "question": "What is the maximum staleness allowed for FX rates?",
+    "expected_source": "fx-feed-sla.html",
+    "type": "superseded-trap (answer: 1 day, not 3)"
+  },
+  {
+    "id": 5,
+    "question": "What should happen if the FX feed is missing?",
+    "expected_source": "fx-feed-sla.html",
+    "type": "superseded-trap"
+  },
+  {
+    "id": 6,
+    "question": "What time does the freshness check run?",
+    "expected_source": "html/attachments/fx_timeline.png (also fx-feed-sla.html)",
+    "type": "image"
+  },
+  {
+    "id": 7,
+    "question": "Which past incident involved the same problem as duplicate txn_id?",
+    "expected_source": "incident-INC-0412.html",
+    "type": "similar-incident"
+  },
+  {
+    "id": 8,
+    "question": "Which incident involved two branches sharing one surrogate key?",
+    "expected_source": "incident-INC-0455.html",
+    "type": "similar-incident"
+  },
+  {
+    "id": 9,
+    "question": "How quickly must a duplicate key finding be answered?",
+    "expected_source": "dq-severity-matrix.html + LumenBank_Data_Governance_Policy.pdf",
+    "type": "multi-source (2 hours)"
+  },
+  {
+    "id": 10,
+    "question": "What is the balance tolerance in reconciliation?",
+    "expected_source": "policy-balance-reconciliation.html + Reconciliation_Standard_v2.pdf",
+    "type": "multi-source (0.01)"
+  },
+  {
+    "id": 11,
+    "question": "What is the branch cut-off time for Pune?",
+    "expected_source": "Branch_Control_Sheet_scan.pdf",
+    "type": "scanned-image (16:00)"
+  },
+  {
+    "id": 12,
+    "question": "Can restricted data such as email be sent to a language model?",
+    "expected_source": "LumenBank_Data_Governance_Policy.pdf",
+    "type": "policy"
+  },
+  {
+    "id": 13,
+    "question": "What does error code E303 mean?",
+    "expected_source": "FX_Vendor_Interface_Spec.pdf",
+    "type": "pdf-table"
+  },
+  {
+    "id": 14,
+    "question": "What fix was applied after the surrogate key incident?",
+    "expected_source": "incident-INC-0455.html + runbook-dim-account-refresh.html",
+    "type": "multi-hop"
+  }
+]
