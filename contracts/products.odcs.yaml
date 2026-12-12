@@ -1,0 +1,45 @@
+version: "1.0.0"
+apiVersion: "v3.1.0"
+kind: "DataContract"
+id: "lumenbank-products"
+name: "products"
+status: "active"
+domain: "retail-banking"
+schema:
+  - name: products
+    logicalType: object
+    physicalName: lumenbank.silver.products
+    properties:
+      - name: product_id
+        logicalType: string
+        primaryKey: true
+        required: true
+        quality:
+          - id: product_id_unique
+            metric: duplicateValues
+            mustBe: 0
+            unit: rows
+            dimension: uniqueness
+      - name: product_name          # must not be empty
+        logicalType: string
+        quality:
+          - id: product_name_not_empty
+            metric: missingValues
+            arguments:
+              missingValues: [null, ""," "]
+            mustBe: 0
+            unit: rows
+            dimension: completeness
+
+      - name: monthly_fee           # a number, must not be negative
+        logicalType: number
+        quality:
+          - id: monthly_fee_not_negative
+            type: sql
+            query: SELECT COUNT(*) FROM {object} WHERE monthly_fee < 0
+            mustBe: 0
+            dimension: accuracy
+slaProperties:
+  - property: frequency
+    value: 1
+    unit: d

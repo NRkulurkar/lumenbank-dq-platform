@@ -1,0 +1,26 @@
+version: "1.0.0"
+apiVersion: "v3.1.0"
+kind: "DataContract"
+id: "lumenbank-branches"
+name: "branches"
+status: "active"
+domain: "retail-banking"
+schema:
+  - name: branches
+    logicalType: object
+    physicalName: lumenbank.silver.branches
+    properties:
+      - name: branch_id
+        logicalType: string
+        primaryKey: true
+        required: true
+        quality:
+          - id: branch_id_unique
+            metric: duplicateValues
+            mustBe: 0
+            unit: rows
+            dimension: uniqueness
+slaProperties:
+  - property: frequency
+    value: 1
+    unit: d

@@ -1,0 +1,65 @@
+version: "1.0.0"
+apiVersion: "v3.1.0"
+kind: "DataContract"
+id: "lumenbank-transactions"
+name: "transactions"
+status: "active"
+domain: "retail-banking"
+schema:
+  - name: transactions
+    logicalType: object
+    physicalName: lumenbank.silver.transactions
+    properties:
+      - name: txn_id
+        logicalType: string
+        primaryKey: true
+        required: true
+        quality:
+          - id: txn_id_unique
+            metric: duplicateValues
+            mustBe: 0
+            unit: rows
+            dimension: uniqueness
+      - name: account_id
+        logicalType: string
+        quality:
+          - id: account_exists
+            type: sql
+            query: |
+              SELECT COUNT(*) FROM {object} t
+              LEFT JOIN lumenbank.silver.accounts a ON t.account_id = a.account_id
+              WHERE a.account_id IS NULL
+            mustBe: 0
+            dimension: consistency
+      - name: amount
+        logicalType: number
+        quality:
+          - id: amount_positive
+            type: sql
+            query: SELECT COUNT(*) FROM {object} WHERE amount <= 0
+            mustBe: 0
+            dimension: accuracy
+      - name: txn_type
+        logicalType: string
+        quality:
+          - id: txn_type_valid
+            metric: invalidValues
+            arguments:
+              validValues: ["credit", "debit"]
+            mustBe: 0
+            unit: rows
+            dimension: conformity
+      - name: channel
+        logicalType: string
+        quality:
+          - id: channel_valid
+            metric: invalidValues
+            arguments:
+              validValues: ["UPI", "Card", "NetBanking", "ATM", "Branch"]
+            mustBe: 0
+            unit: rows
+            dimension: conformity
+slaProperties:
+  - property: frequency
+    value: 1
+    unit: d
