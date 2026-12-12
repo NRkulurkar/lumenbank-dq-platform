@@ -1,0 +1,55 @@
+version: "1.0.0"
+apiVersion: "v3.1.0"
+kind: "DataContract"
+id: "lumenbank-accounts"
+name: "accounts"
+status: "active"
+domain: "retail-banking"
+schema:
+  - name: accounts
+    logicalType: object
+    physicalName: lumenbank.silver.accounts
+    properties:
+      - name: account_id
+        logicalType: string
+        primaryKey: true
+        required: true
+        quality:
+          - id: account_id_unique
+            metric: duplicateValues
+            mustBe: 0
+            unit: rows
+            dimension: uniqueness
+      - name: customer_id
+        logicalType: string
+        quality:
+          - id: customer_exists
+            type: sql
+            query: |
+              SELECT COUNT(*) FROM {object} a
+              LEFT JOIN lumenbank.silver.customers c ON a.customer_id = c.customer_id
+              WHERE c.customer_id IS NULL
+            mustBe: 0
+            dimension: consistency
+      - name: status
+        logicalType: string
+        quality:
+          - id: status_valid
+            metric: invalidValues
+            arguments:
+              validValues: ["active", "closed"]
+            mustBe: 0
+            unit: rows
+            dimension: conformity
+      - name: balance
+        logicalType: number
+        quality:
+          - id: balance_not_negative
+            type: sql
+            query: SELECT COUNT(*) FROM {object} WHERE balance < 0
+            mustBe: 0
+            dimension: accuracy
+slaProperties:
+  - property: frequency
+    value: 1
+    unit: d

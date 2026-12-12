@@ -1,0 +1,37 @@
+version: "1.0.0"
+apiVersion: "v3.1.0"
+kind: "DataContract"
+id: "lumenbank-dim-account"
+name: "dim_account"
+status: "active"
+domain: "retail-banking"
+schema:
+  - name: dim_account
+    logicalType: object
+    physicalName: lumenbank.gold.dim_account
+    quality:
+      - id: every_account_present
+        type: sql
+        query: |
+          SELECT COUNT(*) FROM lumenbank.silver.accounts a
+          LEFT ANTI JOIN {object} d ON a.account_id = d.account_id
+        mustBe: 0
+        dimension: coverage
+      - id: balances_match_source
+        type: sql
+        query: |
+          SELECT COUNT(*) FROM lumenbank.silver.accounts a
+          JOIN {object} d ON a.account_id = d.account_id
+          WHERE abs(a.balance - d.balance) > 0.01
+        mustBe: 0
+        dimension: consistency
+    properties:
+      - name: account_sk
+        logicalType: integer
+        required: true
+        quality:
+          - id: account_sk_unique
+            metric: duplicateValues
+            mustBe: 0
+            unit: rows
+            dimension: uniqueness

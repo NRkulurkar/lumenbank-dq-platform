@@ -1,0 +1,85 @@
+version: "1.0.0"
+apiVersion: "v3.1.0"
+kind: "DataContract"
+id: "lumenbank-customers"
+name: "customers"
+status: "active"
+domain: "retail-banking"
+description:
+  purpose: "Customer profile used by marketing, KYC and the DQ agents."
+schema:
+  - name: customers
+    logicalType: object
+    physicalName: lumenbank.silver.customers
+    quality:
+      - id: customers_row_count
+        metric: rowCount
+        mustBeGreaterThan: 0
+    properties:
+      - name: customer_id
+        logicalType: string
+        primaryKey: true
+        required: true
+        unique: true
+        description: "Format C#####"
+        quality:
+          - id: customer_id_unique
+            metric: duplicateValues
+            mustBe: 0
+            unit: rows
+            dimension: uniqueness
+      - name: email
+        logicalType: string
+        required: true
+        classification: restricted
+        description: "Must contain @. Null, empty or whitespace-only values are not allowed."
+        quality:
+          - id: email_not_missing
+            metric: missingValues
+            arguments:
+              missingValues: [null, '', ' ']
+            mustBe: 0
+            unit: rows
+            dimension: completeness
+          - id: email_format
+            metric: invalidValues
+            arguments:
+              pattern: '^[^@\s]+@[^@\s]+$'
+            mustBe: 0
+            unit: rows
+            dimension: conformity
+      - name: kyc_status
+        logicalType: string
+        quality:
+          - id: kyc_status_valid
+            metric: invalidValues
+            arguments:
+              validValues: ["verified", "pending"]
+            mustBe: 0
+            unit: rows
+            dimension: conformity
+      - name: home_branch_id
+        logicalType: string
+        quality:
+          - id: home_branch_exists
+            type: sql
+            query: |
+              SELECT COUNT(*) FROM {object} c
+              LEFT JOIN lumenbank.silver.branches b ON c.home_branch_id = b.branch_id
+              WHERE b.branch_id IS NULL
+            mustBe: 0
+            dimension: consistency
+      - name: date_of_birth
+        logicalType: date
+        quality:
+          - id: customer_is_adult
+            type: sql
+            query: |
+              SELECT COUNT(*) FROM {object}
+              WHERE date_of_birth > add_months(current_date(), -216)
+            mustBe: 0
+            dimension: accuracy
+slaProperties:
+  - property: frequency
+    value: 1
+    unit: d

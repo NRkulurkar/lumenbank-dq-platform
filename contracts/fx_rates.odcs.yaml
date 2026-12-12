@@ -1,0 +1,33 @@
+version: "1.0.0"
+apiVersion: "v3.1.0"
+kind: "DataContract"
+id: "lumenbank-fx-rates"
+name: "fx_rates"
+status: "active"
+domain: "treasury"
+schema:
+  - name: fx_rates
+    logicalType: object
+    physicalName: lumenbank.silver.fx_rates
+    quality:
+      - id: fx_fresh_vs_transactions
+        type: sql
+        query: |
+          SELECT CASE WHEN datediff((SELECT MAX(txn_date) FROM lumenbank.gold.fact_transaction),
+                                    MAX(rate_date)) <= 1 THEN 0 ELSE 1 END
+          FROM {object}
+        mustBe: 0
+        dimension: timeliness
+    properties:
+      - name: rate
+        logicalType: number
+        quality:
+          - id: rate_positive
+            type: sql
+            query: SELECT COUNT(*) FROM {object} WHERE rate <= 0
+            mustBe: 0
+            dimension: accuracy
+slaProperties:
+  - property: frequency
+    value: 1
+    unit: d
